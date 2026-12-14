@@ -1,0 +1,71 @@
+[env]
+IMAGE = "localhost/pudulinux:latest"
+BIB = "quay.io/centos-bootc/bootc-image-builder:latest"
+
+[tasks.build]
+description = "Build the OS image"
+run = "docker build -f Containerfile -t $IMAGE ."
+
+[tasks.shell]
+description = "Open a shell inside the image"
+run = "docker run --rm -it $IMAGE bash"
+
+[tasks._bib]
+hide = true
+description = "Run bootc-image-builder"
+usage = 'arg "<type>"'
+depends = ["build"]
+run = """
+mkdir -p output
+docker save -o output/image.tar $IMAGE
+docker run --rm --privileged --security-opt label=disable \
+  -v pudulinux-bib-storage:/var/lib/containers/storage \
+  -v "$PWD/config.toml:/config.toml:ro" \
+  -v "$PWD/output:/output" \
+  --entrypoint sh $BIB -c "printf '[containers]\\ncgroups=\\"disabled\\"\\n' > /etc/containers/containers.conf && \\
+    podman load -q -i /output/image.tar && \
+    bootc-image-builder --type $usage_type --rootfs btrfs --chown $(id -u):$(id -g) $IMAGE"
+rm output/image.tar
+"""
+
+[tasks.qcow2]
+description = "Build a VM disk (output/qcow2/disk.qcow2)"
+sources = ["Containerfile", "config.toml"]
+outputs = ["output/qcow2/disk.qcow2"]
+run = "mise run _bib qcow2"
+
+[tasks.iso]
+description = "Build an installer ISO (output/bootiso/install.iso)"
+sources = ["Containerfile", "config.toml"]
+outputs = ["output/bootiso/install.iso"]
+run = "mise run _bib anaconda-iso"
+
+[tasks.vm]
+description = "Boot the VM disk in QEMU (ssh on localhost:2222)"
+depends = ["qcow2"]
+run = """
+qemu-system-x86_64 -enable-kvm -cpu host -smp 4 -m 4G \
+  -drive file=output/qcow2/disk.qcow2,if=virtio \
+  -nic user,model=virtio-net-pci,hostfwd=tcp::2222-:22 \
+  -device virtio-vga -display gtk
+"""
+
+[tasks.vm-iso]
+description = "Boot the installer ISO in QEMU onto a fresh 40G disk"
+depends = ["iso"]
+run = """
+qemu-img create -f qcow2 output/install-test.qcow2 40G
+qemu-system-x86_64 -enable-kvm -cpu host -smp 4 -m 4G \
+  -bios /usr/share/edk2/ovmf/OVMF_CODE.fd \
+  -drive file=output/install-test.qcow2,if=virtio \
+  -cdrom output/bootiso/install.iso -boot d \
+  -nic user,model=virtio-net-pci -device virtio-vga -display gtk
+"""
+
+[tasks.ssh]
+description = "SSH into the running VM (password: pudu)"
+run = "ssh -p 2222 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null pudu@localhost"
+
+[tasks.clean]
+description = "Remove build outputs and builder cache"
+run = "rm -rf output; docker volume rm -f pudulinux-bib-storage"
