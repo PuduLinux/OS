@@ -1,0 +1,28 @@
+mise.toml
+  h_e494102df73193 33,39
+  s_affa31101d34a2::t_1ba98e2f8d7f51 3
+Containerfile
+  h_e494102df73193 1-2,6-10
+  h_e494102df73193 3,12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "a5304757e9945c675bfa9084102890d232f7d09642efacc4320fbf2a64a5b9d9",
+  "prompts": {},
+  "humans": {
+    "h_e494102df73193": {
+      "author": "Martin Petr <martinpetrnp@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_affa31101d34a2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0fa72b5f-e647-4395-9203-ab540069b571",
+        "model": "unknown"
+      },
+      "human_author": "Martin Petr <martinpetrnp@gmail.com>"
+    }
+  }
+}
