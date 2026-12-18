@@ -1,6 +1,6 @@
 [env]
 IMAGE = "localhost/pudulinux:latest"
-BIB = "quay.io/centos-bootc/bootc-image-builder:latest"
+BIB = "ghcr.io/osbuild/bootc-image-builder:latest"  # Fedora-based; the CentOS one cannot read some F45 rpms
 
 [tasks.build]
 description = "Build the OS image"
@@ -30,13 +30,13 @@ rm output/image.tar
 
 [tasks.qcow2]
 description = "Build a VM disk (output/qcow2/disk.qcow2)"
-sources = ["Containerfile", "config.toml"]
+sources = ["Containerfile", "config.toml", "build/**/*", "files/**/*"]
 outputs = ["output/qcow2/disk.qcow2"]
 run = "mise run _bib qcow2"
 
 [tasks.iso]
 description = "Build an installer ISO (output/bootiso/install.iso)"
-sources = ["Containerfile", "config.toml"]
+sources = ["Containerfile", "config.toml", "build/**/*", "files/**/*"]
 outputs = ["output/bootiso/install.iso"]
 run = "mise run _bib anaconda-iso"
 
