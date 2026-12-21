@@ -1,0 +1,19 @@
+.github/workflows/build.yml
+  s_b62b9f1e3b3e9e::t_b861cc47c58e74 148
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "05ed8fabbca3bd2e01505ed106155f907ee7cc3e",
+  "prompts": {},
+  "sessions": {
+    "s_b62b9f1e3b3e9e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4ae6d0bf-b2b0-47c3-a73f-b204aae5cf35",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Martin Petr <martinpetrnp@gmail.com>"
+    }
+  }
+}
