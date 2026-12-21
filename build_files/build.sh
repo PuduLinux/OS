@@ -22,7 +22,8 @@ dnf install -y umbriel \
                tuigreet \
                xdg-desktop-portal-umbriel \
                xdg-desktop-portal-gtk \
-               kitty
+               kitty \
+               fastfetch
 
 dnf clean all
 
