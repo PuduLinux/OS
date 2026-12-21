@@ -1,0 +1,19 @@
+cosign.pub
+  s_b62b9f1e3b3e9e::t_88123179e5de32 2-3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "6e657cbf79785284b6626b47440b62181a27d657",
+  "prompts": {},
+  "sessions": {
+    "s_b62b9f1e3b3e9e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4ae6d0bf-b2b0-47c3-a73f-b204aae5cf35",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Martin Petr <martinpetrnp@gmail.com>"
+    }
+  }
+}
