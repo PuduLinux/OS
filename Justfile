@@ -99,6 +99,7 @@ build $target_image=image_name $tag=default_tag:
     set -euox pipefail
 
     BUILD_ARGS=()
+    BUILD_ARGS+=("--build-arg" "CTX_HASH=$(find build_files system_files -type f -exec sha256sum {} + | sort | sha256sum | cut -c1-16)")
     LABELS=()
     if [[ -z "$(git status -s)" ]]; then
         GIT_SHA=$(git rev-parse --short HEAD)

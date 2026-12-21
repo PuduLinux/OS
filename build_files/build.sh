@@ -21,12 +21,17 @@ dnf install -y umbriel \
                greetd \
                tuigreet \
                xdg-desktop-portal-umbriel \
-               xdg-desktop-portal-gtk
+               xdg-desktop-portal-gtk \
+               kitty
 
 dnf clean all
 
 # Copy system_files/ last so it overrides package defaults
 cp -avf "/ctx/system_files"/. /
+
+# The F45 base reports ID="fedora-remix", which bootc-image-builder has no repos for
+# ("requested repository not found"). ponytail: drop once osbuild/image-builder#2866 lands.
+sed -i 's/^ID=.*/ID=fedora/' /usr/lib/os-release
 
 # Enable unit files
 systemctl enable greetd

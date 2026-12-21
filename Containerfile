@@ -22,6 +22,9 @@ FROM ghcr.io/ublue-os/silverblue-main:45
 ## make modifications desired in your image and install packages by modifying the build.sh script
 ## the following RUN directive does all the things required to run "build.sh" as recommended.
 
+# Buildah does not notice changes in files mounted from ctx, so `just build` passes
+# a hash of build_files/ and system_files/ to rerun this step when they change
+ARG CTX_HASH
 RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
     --mount=type=cache,dst=/var/cache \
     --mount=type=cache,dst=/var/log \

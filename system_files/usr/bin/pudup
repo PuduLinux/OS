@@ -1,0 +1,13 @@
+#!/bin/bash
+# Update PuduLinux to the latest image and reboot into it
+set -euo pipefail
+
+[[ $EUID -eq 0 ]] || exec sudo "$0" "$@"
+
+check=$(bootc upgrade --check)
+echo "$check"
+grep -q "No changes" <<<"$check" && exit 0
+
+read -rp "Download the update and reboot? [y/N] " answer
+[[ $answer == [yY]* ]] || exit 0
+bootc upgrade --apply
