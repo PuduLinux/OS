@@ -1,0 +1,20 @@
+image-template.env
+  h_e494102df73193 4,7,9,13
+Containerfile
+  h_e494102df73193 3,8
+README.md
+  h_e494102df73193 1,3,5
+cosign.pub
+  h_e494102df73193 1-4
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "f7f06016430aebd6705ce8b6e413d9538ff0f74a",
+  "prompts": {},
+  "humans": {
+    "h_e494102df73193": {
+      "author": "Martin Petr <martinpetrnp@gmail.com>"
+    }
+  }
+}
