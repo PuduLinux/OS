@@ -1,0 +1,32 @@
+build_files/build.sh
+  s_b62b9f1e3b3e9e::t_b9c90d9fe4c075 32-35
+  h_e494102df73193 24-25
+Justfile
+  s_b62b9f1e3b3e9e::t_987ce8b1199d84 102
+Containerfile
+  s_b62b9f1e3b3e9e::t_987ce8b1199d84 25-27
+system_files/usr/bin/pudup
+  s_b62b9f1e3b3e9e::t_0cdafe8e2614e6 2-13
+  s_b62b9f1e3b3e9e::t_f6800e4c6fb475 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "e69a8348f335b4c40ef3f04fc4e7ccfb0b051d4e",
+  "prompts": {},
+  "humans": {
+    "h_e494102df73193": {
+      "author": "Martin Petr <martinpetrnp@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_b62b9f1e3b3e9e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4ae6d0bf-b2b0-47c3-a73f-b204aae5cf35",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Martin Petr <martinpetrnp@gmail.com>"
+    }
+  }
+}
