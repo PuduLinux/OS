@@ -1,7 +1,11 @@
+# No [[customizations.user]] here: with it, bootc-image-builder makes a fully
+# unattended kickstart that wipes the whole disk. The Users module makes Anaconda
+# ask for the user, and the Storage module lets the user pick the disk.
+
 [customizations.installer.kickstart]
 contents = """
 %post
-bootc switch --mutate-in-place --transport registry ghcr.io/ublue-os/image-template:latest
+bootc switch --mutate-in-place --transport registry ghcr.io/pudulinux/puduos:latest
 %end
 """
 

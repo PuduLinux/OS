@@ -66,7 +66,7 @@ sudoif command *args:
         if [[ "${UID}" -eq 0 ]]; then
             "$@"
         elif [[ "$(command -v sudo)" && -n "${SSH_ASKPASS:-}" ]] && [[ -n "${DISPLAY:-}" || -n "${WAYLAND_DISPLAY:-}" ]]; then
-            sudo --askpass "$@" || exit 1
+            SUDO_ASKPASS="${SUDO_ASKPASS:-$SSH_ASKPASS}" sudo --askpass "$@" || exit 1
         elif [[ "$(command -v sudo)" ]]; then
             sudo "$@" || exit 1
         else
@@ -306,28 +306,27 @@ _build-bib $target_image $tag $type $config: (_rootful_load_image target_image t
 
     args="--type ${type} "
     args+="--use-librepo=True "
-    args+="--rootfs=btrfs"
+    args+="--rootfs=btrfs "
+    args+="--chown $(id -u):$(id -g)"
 
-    BUILDTMP=$(mktemp -p "${PWD}" -d -t _build-bib.XXXXXXXXXX)
+    mkdir -p output
 
+    # bib-store/bib-rpmmd volumes keep osbuild's cache between builds
     sudo podman run \
       --rm \
       -it \
       --privileged \
-      --pull=newer \
+      --pull=missing \
       --net=host \
       --security-opt label=type:unconfined_t \
       -v $(pwd)/${config}:/config.toml:ro \
-      -v $BUILDTMP:/output \
+      -v $(pwd)/output:/output \
+      -v puduos-bib-store:/store \
+      -v puduos-bib-rpmmd:/rpmmd \
       -v /var/lib/containers/storage:/var/lib/containers/storage \
       "${bib_image}" \
       ${args} \
       "${target_image}:${tag}"
-
-    mkdir -p output
-    sudo mv -f $BUILDTMP/* output/
-    sudo rmdir $BUILDTMP
-    sudo chown -R $USER:$USER output/
 
 # Podman builds the image from the Containerfile and creates a bootable image
 # Parameters:
@@ -458,3 +457,36 @@ format:
     fi
     # Run shfmt on all Bash scripts
     find . -iname "*.sh" -type f -exec shfmt --write "{}" ';'
+
+# Boot the QCOW2 image in QEMU (ssh: localhost:2222, user pudu, password pudu)
+[group('Run Virtal Machine')]
+vm:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    [[ -f output/qcow2/disk.qcow2 ]] || just build-qcow2
+    qemu-system-x86_64 -enable-kvm -cpu host -smp 4 -m 4G \
+      -drive file=output/qcow2/disk.qcow2,if=virtio \
+      -nic user,model=virtio-net-pci,hostfwd=tcp:127.0.0.1:2222-:22 \
+      -device virtio-vga -display gtk
+
+# Rebuild the image and switch the running `just vm` to it (reboots the VM), no new disk image needed
+[group('Run Virtal Machine')]
+vm-update:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    bash -c '</dev/tcp/127.0.0.1/2222' 2>/dev/null || { echo "VM is not running: start it with 'just vm' first"; exit 1; }
+    just build
+    podman start puduos-registry >/dev/null 2>&1 || podman run -d --name puduos-registry -p 127.0.0.1:5000:5000 docker.io/library/registry:2
+    podman push --tls-verify=false "localhost/{{ image_name }}:{{ default_tag }}" "localhost:5000/{{ image_name }}:{{ default_tag }}"
+    # 10.0.2.2 is the host as seen from QEMU's user network. The password goes on the first line of stdin for sudo.
+    ssh -p 2222 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=error pudu@127.0.0.1 \
+      'read -r pw; s=$(cat); echo "$pw" | sudo -S -p "" sh -euc "$s"' <<'SH' || [ $? -eq 255 ] # 255: ssh dropped by the reboot
+    pudu
+    cat > /etc/containers/registries.conf.d/puduos-dev.conf <<'EOF'
+    [[registry]]
+    location = "10.0.2.2:5000"
+    insecure = true
+    EOF
+    bootc switch --quiet 10.0.2.2:5000/{{ image_name }}:{{ default_tag }}
+    bootc upgrade --apply
+    SH

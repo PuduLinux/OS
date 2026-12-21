@@ -1,3 +1,14 @@
 [[customizations.filesystem]]
 mountpoint = "/"
 minsize = "20 GiB"
+
+# Disk images (qcow2/raw) are for testing only, so they ship a fixed user.
+# The ISO asks for the user in the installer instead (disk_config/iso.toml).
+[[customizations.user]]
+name = "pudu"
+password = "pudu"
+groups = ["wheel"]
+
+# sshd for `just vm-update`, only in the test disk image
+[customizations.kernel]
+append = "systemd.wants=sshd.service"
