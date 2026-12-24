@@ -16,14 +16,8 @@ dnf --setopt=keepcache=True install -y --nogpgcheck --repofrompath 'terra,https:
 # dnf5 -y copr disable ublue-os/staging
 
 # Install packages
-dnf install -y umbriel \
-               noctalia \
-               greetd \
-               tuigreet \
-               xdg-desktop-portal-umbriel \
-               xdg-desktop-portal-gtk \
-               kitty \
-               fastfetch
+# shellcheck disable=SC2046
+dnf install -y $(cat /ctx/package.list)
 
 dnf clean all
 
