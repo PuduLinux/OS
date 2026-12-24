@@ -1,0 +1,14 @@
+build_files/build.sh
+  h_e494102df73193 31-36
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "245385b49d416244535f7112a5fe4290d544d9a8",
+  "prompts": {},
+  "humans": {
+    "h_e494102df73193": {
+      "author": "Martin Petr <martinpetrnp@gmail.com>"
+    }
+  }
+}
