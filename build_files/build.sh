@@ -28,6 +28,12 @@ cp -avf "/ctx/system_files"/. /
 # ("requested repository not found"). ponytail: drop once osbuild/image-builder#2866 lands.
 sed -i 's/^ID=.*/ID=fedora/' /usr/lib/os-release
 
+# Branding
+sed -i -e 's/^NAME=.*/NAME="Pudu Linux"/' \
+       -e 's/^PRETTY_NAME=.*/PRETTY_NAME="Pudu Linux"/' \
+       -e 's/^DEFAULT_HOSTNAME=.*/DEFAULT_HOSTNAME=pudu/' /usr/lib/os-release
+grep -q '^PRETTY_NAME="Pudu Linux"' /usr/lib/os-release
+
 # Enable unit files
 systemctl enable greetd
 
